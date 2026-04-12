@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cadastro de Nota Fiscal</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f0f2f5;
+      color: #333;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px 48px;
+    }
+
+    .page-header {
+      width: 100%;
+      max-width: 720px;
+      margin-bottom: 24px;
+    }
+
+    .page-header h1 {
+      font-size: 1.5rem;
+      color: #1a3a5c;
+      border-left: 4px solid #2e7bcf;
+      padding-left: 12px;
+    }
+
+    .page-header p {
+      margin-top: 6px;
+      font-size: .85rem;
+      color: #666;
+      padding-left: 16px;
+    }
+
+    /* Status bar */
+    .status-bar {
+      width: 100%;
+      max-width: 720px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .82rem;
+      color: #555;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ccc;
+      flex-shrink: 0;
+      transition: background .3s;
+    }
+    .status-dot.running { background: #2e7bcf; animation: pulse 1s infinite; }
+    .status-dot.done { background: #4caf50; animation: none; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .3; }
+    }
+
+    .status-text { font-family: 'Courier New', monospace; font-size: .8rem; color: #2e7bcf; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #dde3ea;
+      border-radius: 6px;
+      padding: 28px 32px;
+      width: 100%;
+      max-width: 720px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.07);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 24px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: .8rem;
+      font-weight: bold;
+      color: #444;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+    }
+
+    label .req { color: #c0392b; margin-left: 2px; }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #bcc5d0;
+      border-radius: 4px;
+      font-size: .92rem;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #333;
+      background: #fff;
+      transition: border-color .15s, box-shadow .15s, background .2s;
+      outline: none;
+    }
+
+    /* Highlight effect when being typed */
+    .typing {
+      border-color: #2e7bcf !important;
+      box-shadow: 0 0 0 3px rgba(46,123,207,.18) !important;
+      background: #f5faff !important;
+    }
+
+    textarea { resize: vertical; min-height: 72px; }
+
+    .section-label {
+      grid-column: 1 / -1;
+      font-size: .72rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: #2e7bcf;
+      border-bottom: 1px solid #e0e7f0;
+      padding-bottom: 6px;
+      margin-top: 6px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 26px;
+    }
+
+    button {
+      padding: 10px 22px;
+      font-size: .92rem;
+      font-family: Arial, Helvetica, sans-serif;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background .15s, transform .1s, opacity .15s;
+    }
+    button:active { transform: scale(.98); }
+
+    #btn-cadastrar {
+      background: #2e7bcf;
+      color: #fff;
+    }
+    #btn-cadastrar:hover:not(:disabled) { background: #1a5fa8; }
+    #btn-cadastrar:disabled { opacity: .5; cursor: not-allowed; }
+
+    #btn-limpar {
+      background: #e9ecef;
+      color: #444;
+      border: 1px solid #ccd1d9;
+    }
+    #btn-limpar:hover:not(:disabled) { background: #dde1e6; }
+    #btn-limpar:disabled { opacity: .5; cursor: not-allowed; }
+
+    #msg {
+      display: none;
+      margin-top: 20px;
+      padding: 12px 16px;
+      border-radius: 4px;
+      font-size: .9rem;
+      font-weight: bold;
+    }
+    #msg.success {
+      background: #eaf6ec;
+      border: 1px solid #6abf69;
+      color: #256427;
+    }
+    #msg.error {
+      background: #fdecea;
+      border: 1px solid #e57373;
+      color: #7b1a1a;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: .75rem;
+      color: #aaa;
+    }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: 1; }
+    }
+
+    /* cursor blink on text fields during typing */
+    @keyframes caretBlink {
+      0%, 100% { border-right-color: #2e7bcf; }
+      50% { border-right-color: transparent; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>🧾 Cadastro de Nota Fiscal</h1>
+  <p>Laboratório para testes de automação web · Flask + Excel</p>
+</div>
+
+<div class="status-bar">
+  <div class="status-dot" id="status-dot"></div>
+  <span class="status-text" id="status-text">Aguardando...</span>
+</div>
+
+<div class="card">
+  <form id="form-nf" autocomplete="off" novalidate>
+
+    <div class="form-grid">
+
+      <div class="section-label">Identificação da Nota</div>
+
+      <div class="field">
+        <label for="numero_nf">Número da Nota Fiscal <span class="req">*</span></label>
+        <input type="text" id="numero_nf" name="numero_nf" placeholder="Ex: 000123" required/>
+      </div>
+
+      <div class="field">
+        <label for="serie">Série da Nota</label>
+        <input type="text" id="serie" name="serie" placeholder="Ex: 001"/>
+      </div>
+
+      <div class="field">
+        <label for="data_emissao">Data de Emissão</label>
+        <input type="date" id="data_emissao" name="data_emissao"/>
+      </div>
+
+      <div class="field">
+        <label for="tipo_pagamento">Tipo de Pagamento</label>
+        <select id="tipo_pagamento" name="tipo_pagamento">
+          <option value="">-- Selecione --</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Cartao">Cartão</option>
+          <option value="PIX">PIX</option>
+          <option value="Boleto">Boleto</option>
+        </select>
+      </div>
+
+      <div class="section-label">Dados do Emitente</div>
+
+      <div class="field">
+        <label for="cnpj">CNPJ do Emitente <span class="req">*</span></label>
+        <input type="text" id="cnpj" name="cnpj" placeholder="00.000.000/0000-00" required/>
+      </div>
+
+      <div class="field">
+        <label for="razao_social">Nome / Razão Social <span class="req">*</span></label>
+        <input type="text" id="razao_social" name="razao_social" placeholder="Empresa Ltda." required/>
+      </div>
+
+      <div class="section-label">Produtos e Valores</div>
+
+      <div class="field">
+        <label for="valor_total">Valor Total da Nota (R$)</label>
+        <input type="number" id="valor_total" name="valor_total" placeholder="0.00" min="0" step="0.01"/>
+      </div>
+
+      <div class="field">
+        <label for="qtd_itens">Quantidade de Itens</label>
+        <input type="number" id="qtd_itens" name="qtd_itens" placeholder="0" min="0" step="1"/>
+      </div>
+
+      <div class="field full">
+        <label for="descricao">Descrição dos Produtos</label>
+        <textarea id="descricao" name="descricao" placeholder="Descreva os produtos ou serviços da nota fiscal..."></textarea>
+      </div>
+
+    </div>
+
+    <div class="btn-row">
+      <button type="button" id="btn-cadastrar" disabled>Cadastrar Nota</button>
+      <button type="button" id="btn-limpar" disabled>Limpar Campos</button>
+
+    </div>
+
+    <div id="msg" role="alert"></div>
+
+  </form>
+</div>
+
+<footer>Ambiente de laboratório · Dados salvos em notas_fiscais.xlsx</footer>
+
+<script>
+  // 5 notas fiscais fixas para o loop
+  const notas = [
+    {
+      numero_nf:      "000312",
+      serie:          "001",
+      data_emissao:   "2025-03-15",
+      tipo_pagamento: "PIX",
+      cnpj:           "12.345.678/0001-90",
+      razao_social:   "Tech Solutions Desenvolvimento Ltda.",
+      valor_total:    "4750.00",
+      qtd_itens:      "7",
+      descricao:      "Notebook Dell Inspiron 15 (x2), Mouse USB sem fio (x5), Teclado mecânico ABNT2 (x3)"
+    },
+    {
+      numero_nf:      "000487",
+      serie:          "001",
+      data_emissao:   "2025-04-02",
+      tipo_pagamento: "Boleto",
+      cnpj:           "98.765.432/0001-11",
+      razao_social:   "Comercial Distribuidora Norte S.A.",
+      valor_total:    "12380.50",
+      qtd_itens:      "15",
+      descricao:      "Cadeiras ergonômicas giratórias (x10), Mesas de trabalho 1,40m MDF (x5)"
+    },
+    {
+      numero_nf:      "000561",
+      serie:          "002",
+      data_emissao:   "2025-04-10",
+      tipo_pagamento: "Cartao",
+      cnpj:           "34.567.890/0001-22",
+      razao_social:   "Indústria Metalúrgica Paulista Ltda.",
+      valor_total:    "8920.00",
+      qtd_itens:      "5",
+      descricao:      "Peças de reposição para torno CNC: eixo principal (x1), rolamentos SKF 6205 (x4)"
+    },
+    {
+      numero_nf:      "000634",
+      serie:          "001",
+      data_emissao:   "2025-04-18",
+      tipo_pagamento: "PIX",
+      cnpj:           "56.789.012/0001-33",
+      razao_social:   "Serviços e Logística Brasil S.A.",
+      valor_total:    "3200.00",
+      qtd_itens:      "3",
+      descricao:      "Licença de software ERP anual + implantação + treinamento para 5 usuários"
+    },
+    {
+      numero_nf:      "000718",
+      serie:          "003",
+      data_emissao:   "2025-05-01",
+      tipo_pagamento: "Dinheiro",
+      cnpj:           "23.456.789/0001-44",
+      razao_social:   "Farmacêutica Central do Brasil Ltda.",
+      valor_total:    "1875.90",
+      qtd_itens:      "42",
+      descricao:      "Material de higiene: álcool 70% (24 unid.), sabonete líquido (12 unid.), papel toalha (6 fardos)"
+    }
+  ];
+
+  let notaIndex = 0;
+  let ciclo = 1;
+
+  function setStatus(text, state) {
+    document.getElementById('status-text').textContent = text;
+    const dot = document.getElementById('status-dot');
+    dot.className = 'status-dot' + (state ? ' ' + state : '');
+  }
+
+  function showMsg(text, type) {
+    const msg = document.getElementById('msg');
+    msg.textContent = text;
+    msg.className = type;
+    msg.style.display = 'block';
+  }
+
+  function typeInto(el, text, speed) {
+    return new Promise(resolve => {
+      el.classList.add('typing');
+      el.value = '';
+      let i = 0;
+      const iv = setInterval(() => {
+        if (i < text.length) {
+          el.value += text[i++];
+        } else {
+          clearInterval(iv);
+          el.classList.remove('typing');
+          resolve();
+        }
+      }, speed);
+    });
+  }
+
+  function fillDate(el, value) {
+    return new Promise(resolve => {
+      el.classList.add('typing');
+      el.value = value;
+      setTimeout(() => { el.classList.remove('typing'); resolve(); }, 600);
+    });
+  }
+
+  function fillSelect(el, value) {
+    return new Promise(resolve => {
+      el.classList.add('typing');
+      for (let i = 0; i < el.options.length; i++) {
+        if (el.options[i].value === value) { el.selectedIndex = i; break; }
+      }
+      setTimeout(() => { el.classList.remove('typing'); resolve(); }, 500);
+    });
+  }
+
+  function clearFields() {
+    ['numero_nf','serie','cnpj','razao_social','descricao'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('data_emissao').value = '';
+    document.getElementById('valor_total').value = '';
+    document.getElementById('qtd_itens').value = '';
+    document.getElementById('tipo_pagamento').selectedIndex = 0;
+    document.getElementById('msg').style.display = 'none';
+  }
+
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  async function runLoop() {
+    while (true) {
+      const nota = notas[notaIndex];
+      const num = notaIndex + 1;
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] Iniciando preenchimento...`, 'running');
+      await delay(700);
+
+      clearFields();
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] Preenchendo: Número da Nota Fiscal`, 'running');
+      await typeInto(document.getElementById('numero_nf'), nota.numero_nf, 60);
+      await delay(180);
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] Preenchendo: Série da Nota`, 'running');
+      await typeInto(document.getElementById('serie'), nota.serie, 60);
+      await delay(180);
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] Preenchendo: Data de Emissão`, 'running');
+      await fillDate(document.getElementById('data_emissao'), nota.data_emissao);
+      await delay(180);
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] Selecionando: Tipo de Pagamento`, 'running');
+      await fillSelect(document.getElementById('tipo_pagamento'), nota.tipo_pagamento);
+      await delay(180);
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] Preenchendo: CNPJ do Emitente`, 'running');
+      await typeInto(document.getElementById('cnpj'), nota.cnpj, 45);
+      await delay(180);
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] Preenchendo: Razão Social`, 'running');
+      await typeInto(document.getElementById('razao_social'), nota.razao_social, 38);
+      await delay(180);
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] Preenchendo: Valor Total`, 'running');
+      await typeInto(document.getElementById('valor_total'), nota.valor_total, 55);
+      await delay(180);
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] Preenchendo: Quantidade de Itens`, 'running');
+      await typeInto(document.getElementById('qtd_itens'), nota.qtd_itens, 55);
+      await delay(180);
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] Preenchendo: Descrição dos Produtos`, 'running');
+      await typeInto(document.getElementById('descricao'), nota.descricao, 22);
+      await delay(300);
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] Clicando em "Cadastrar Nota"...`, 'running');
+      await delay(800);
+
+      setStatus(`[Ciclo ${ciclo} · Nota ${num}/5] ✔ Nota cadastrada! Aguardando próxima...`, 'done');
+      showMsg(`✅ Nota ${nota.numero_nf} (${nota.razao_social}) cadastrada com sucesso!`, 'success');
+
+      await delay(1800);
+
+      // Avança para próxima nota, reinicia ciclo se necessário
+      notaIndex++;
+      if (notaIndex >= notas.length) {
+        notaIndex = 0;
+        ciclo++;
+      }
+    }
+  }
+
+  window.addEventListener('load', () => {
+    setTimeout(runLoop, 800);
+  });
+</script>
+</body>
+</html>
