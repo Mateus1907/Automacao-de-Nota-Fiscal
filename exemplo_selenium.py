@@ -51,37 +51,38 @@ def testar_limpar(driver):
     print("[Selenium] Botão Limpar OK — campos zerados.")
 
 
-if __name__ == "__main__":
-    options = webdriver.ChromeOptions()
-    # options.add_argument("--headless")   # Descomente para rodar sem janela
+while True:
+    if __name__ == "__main__":
+        options = webdriver.ChromeOptions()
+        # options.add_argument("--headless")   # Descomente para rodar sem janela
 
-    driver = webdriver.Chrome(
-        service=Service(ChromeDriverManager().install()),
-        options=options
-    )
-    driver.maximize_window()
+        driver = webdriver.Chrome(
+            service=Service(ChromeDriverManager().install()),
+            options=options
+        )
+        driver.maximize_window()
 
-    try:
-        nota = {
-            "numero_nf":      "000456",
-            "serie":          "001",
-            "data_emissao":   "2025-08-15",
-            "cnpj":           "12.345.678/0001-99",
-            "razao_social":   "Empresa Teste Ltda.",
-            "valor_total":    "1500.00",
-            "qtd_itens":      "3",
-            "descricao":      "Notebook, Mouse e Teclado",
-            "tipo_pagamento": "PIX"
-        }
+        try:
+            nota = {
+                "numero_nf":      "000456",
+                "serie":          "001",
+                "data_emissao":   "2025-08-15",
+                "cnpj":           "12.345.678/0001-99",
+                "razao_social":   "Empresa Teste Ltda.",
+                "valor_total":    "1500.00",
+                "qtd_itens":      "3",
+                "descricao":      "Notebook, Mouse e Teclado",
+                "tipo_pagamento": "PIX"
+            }
 
-        resultado = preencher_nota(driver, nota)
-        assert "sucesso" in resultado.lower(), "Cadastro falhou!"
+            resultado = preencher_nota(driver, nota)
+            assert "sucesso" in resultado.lower(), "Cadastro falhou!"
 
-        time.sleep(1)
-        testar_limpar(driver)
+            time.sleep(1)
+            testar_limpar(driver)
 
-        print("\n✅ Todos os testes passaram!")
+            print("\n✅ Todos os testes passaram!")
 
-    finally:
-        time.sleep(2)
-        driver.quit()
+        finally:
+            time.sleep(2)
+            driver.quit()
