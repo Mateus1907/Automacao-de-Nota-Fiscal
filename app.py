@@ -17,7 +17,7 @@ def get_or_create_excel():
         pd.DataFrame(columns=columns).to_excel(EXCEL_FILE, index=False)
     return pd.read_excel(EXCEL_FILE)
 
-@app.route("/")
+@app.route("/", methods=["GET"])
 def index():
     return render_template("index.html")
 
