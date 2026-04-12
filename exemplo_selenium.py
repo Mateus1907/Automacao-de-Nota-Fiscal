@@ -12,7 +12,7 @@ from selenium.webdriver.chrome.service import Service
 from webdriver_manager.chrome import ChromeDriverManager
 import time
 
-BASE_URL = "http://localhost:5000"
+BASE_URL = "https://automacao-nota-fiscal.onrender.com/"
 
 def preencher_nota(driver, dados: dict):
     driver.get(BASE_URL)
@@ -53,7 +53,10 @@ def testar_limpar(driver):
 
 while True:
     if __name__ == "__main__":
-        options = webdriver.ChromeOptions()
+        options = Options()
+        options.add_argument('--headless')
+        options.add_argument('--no-sandbox')
+        options.add_argument('--disable-dev-shm-usage')
         # options.add_argument("--headless")   # Descomente para rodar sem janela
 
         driver = webdriver.Chrome(
